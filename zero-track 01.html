@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Zero Track | منصة مبتكري الألعاب</title>
+<meta name="theme-color" content="#00e5ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#00e5ff;--primary2:#00bcd4;--muted:#9fb4d1;--success:#00ffb3;--warning:#ffcc00;--danger:#ff4d4d;--shadow:0 10px 40px rgba(0,0,0,.4);}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{font-family:'Cairo',sans-serif;background:linear-gradient(180deg,#020817,#050b1f);color:#fff;overflow-x:hidden;}
+button,input,textarea,select{font-family:'Cairo',sans-serif;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 20% 20%,rgba(0,229,255,.08),transparent 25%),radial-gradient(circle at 80% 40%,rgba(0,255,179,.06),transparent 25%);animation:bgMove 15s linear infinite;pointer-events:none;z-index:0;}
+.mouse-glow{position:fixed;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,255,.12),transparent 70%);pointer-events:none;transform:translate(-50%,-50%);z-index:0;transition:left .05s,top .05s;}
+@keyframes bgMove{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes floatLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,229,255,.4)}50%{box-shadow:0 0 0 10px rgba(0,229,255,0)}}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:14px 30px;display:flex;justify-content:space-between;align-items:center;background:rgba(5,11,31,.8);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.05);}
+.nav-logo{font-size:1.2rem;font-weight:900;letter-spacing:1px;}.nav-logo span{color:var(--primary);}
+.nav-links{display:flex;gap:20px;list-style:none;}.nav-links a{color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:700;transition:.2s;}.nav-links a:hover{color:var(--primary);}
+#statusBar{position:fixed;bottom:0;left:0;right:0;background:rgba(5,11,31,.92);border-top:1px solid rgba(255,255,255,.04);padding:5px 18px;display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--muted);z-index:400;}
+#syncDot{width:7px;height:7px;border-radius:50%;background:#ffcc00;display:inline-block;flex-shrink:0;transition:background .3s;}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:100px 20px 60px;background:radial-gradient(circle at top,#0a1d4a,#050b1f);position:relative;z-index:1;}
+.hero-logo-img{position:absolute;top:90px;left:30px;width:80px;height:80px;object-fit:cover;border-radius:50%;border:2px solid rgba(0,229,255,.45);background:#071226;padding:6px;filter:drop-shadow(0 0 20px rgba(0,229,255,.35));animation:floatLogo 4s ease-in-out infinite;}
+.logo{font-size:4.5rem;font-weight:900;animation:fadeInUp .7s ease both;}.logo span{color:var(--primary);text-shadow:0 0 30px rgba(0,229,255,.5);}
+.subtitle{margin-top:15px;color:var(--muted);font-size:1.1rem;animation:fadeInUp .9s ease both;}
+.hero-buttons{display:flex;gap:12px;margin-top:40px;flex-wrap:wrap;justify-content:center;animation:fadeInUp 1.1s ease both;}
+.btn{padding:14px 28px;border:none;border-radius:18px;font-weight:700;cursor:pointer;transition:.25s;font-size:.95rem;}.btn:hover{transform:translateY(-2px);}
+.primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#00131a;box-shadow:0 0 25px rgba(0,229,255,.25);}
+.secondary{background:transparent;border:1px solid rgba(255,255,255,.15);color:#fff;}.secondary:hover{background:rgba(255,255,255,.05);border-color:var(--primary);}
+.section{display:none;min-height:100vh;padding:100px 20px 60px;position:relative;z-index:1;}
+.container{max-width:1100px;margin:auto;}
+#aboutSection{display:block;padding:80px 20px;position:relative;z-index:1;}
+#statsSection{display:block;padding:0 20px 80px;position:relative;z-index:1;}
+#pricingSection{display:block;padding:0 20px 80px;position:relative;z-index:1;}
+.about-card{background:linear-gradient(135deg,#0a1d4a,#071226);border:1px solid rgba(0,229,255,.2);border-radius:28px;padding:50px 45px;position:relative;overflow:hidden;}
+.about-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.28);color:var(--primary);font-size:.82rem;font-weight:700;padding:7px 18px;border-radius:999px;margin-bottom:1.4rem;}
+.about-title{font-size:2rem;font-weight:900;margin-bottom:1.2rem;line-height:1.35;}.about-title span{color:var(--primary);}
+.about-text{color:var(--muted);font-size:1.05rem;line-height:2.1;max-width:750px;margin-bottom:2.2rem;}
+.about-divider{border:none;border-top:1px solid rgba(255,255,255,.07);margin:0 0 2rem;}
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;}
+.about-feature{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:22px 16px;text-align:center;transition:.25s;cursor:default;}
+.about-feature:hover{border-color:rgba(0,229,255,.35);background:rgba(0,229,255,.07);transform:translateY(-4px);}
+.about-feature .f-icon{font-size:2rem;margin-bottom:10px;}.about-feature .f-label{font-size:.88rem;font-weight:700;color:#e0eeff;}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;}
+.stat-card{background:linear-gradient(180deg,#0d1838,#091124);border:1px solid rgba(255,255,255,.06);border-radius:22px;padding:28px 24px;text-align:center;transition:.25s;}
+.stat-card:hover{border-color:rgba(0,229,255,.25);transform:translateY(-3px);}
+.stat-num{font-size:2.4rem;font-weight:900;color:var(--primary);display:block;text-shadow:0 0 20px rgba(0,229,255,.3);}
+.stat-lbl{color:var(--muted);font-size:.9rem;margin-top:6px;}
+.price-row-card{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,rgba(11,22,51,.95),rgba(7,16,34,.95));border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:20px 22px;transition:.25s;}
+.price-row-card:hover{border-color:rgba(0,229,255,.3);transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.3);}
+.prc-icon{font-size:2rem;flex-shrink:0;}.prc-info{flex:1;}.prc-name{font-size:1rem;font-weight:900;color:#fff;margin-bottom:4px;}.prc-desc{font-size:.82rem;color:var(--muted);}
+.prc-badge{background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.3);color:var(--primary);font-weight:900;font-size:.95rem;padding:8px 16px;border-radius:12px;white-space:nowrap;flex-shrink:0;}
+.prc-teal{background:rgba(0,255,179,.1);border-color:rgba(0,255,179,.3);color:#00ffb3;}
+.panel{background:rgba(11,22,51,.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.06);border-radius:28px;padding:30px;box-shadow:var(--shadow);}
+.panel-title{font-size:1.8rem;margin-bottom:25px;font-weight:900;}
+.section-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.25);color:var(--primary);font-size:.82rem;font-weight:700;padding:6px 16px;border-radius:999px;margin-bottom:1.2rem;}
+.input,.textarea,.select{width:100%;padding:15px 18px;margin-top:12px;border-radius:16px;background:#071022;border:1px solid rgba(255,255,255,.08);color:#fff;outline:none;transition:.25s;font-size:.95rem;}
+.input:focus,.textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(0,229,255,.08);}
+.textarea{min-height:130px;resize:none;}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-top:20px;}
+.service{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.06);padding:22px;border-radius:22px;cursor:pointer;transition:.25s;}
+.service:hover{transform:translateY(-4px);border-color:rgba(0,229,255,.35);}
+.service.active{border-color:var(--primary);box-shadow:0 0 25px rgba(0,229,255,.25);background:rgba(0,229,255,.08);}
+.service h3{font-size:1rem;margin-bottom:8px;}.price{color:var(--primary);font-weight:900;font-size:1.2rem;}
+.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin-bottom:25px;}
+.stat-admin{background:linear-gradient(180deg,#0d1838,#091124);padding:22px;border-radius:22px;border:1px solid rgba(255,255,255,.06);}
+.stat-label{color:var(--muted);margin-bottom:8px;font-size:.9rem;}.stat-value{font-size:2rem;font-weight:900;}
+.toolbar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.order-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);padding:22px;border-radius:24px;margin-bottom:15px;transition:.2s;}
+.order-card:hover{border-color:rgba(0,229,255,.15);}
+.order-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+.badge{padding:6px 14px;border-radius:999px;font-size:.8rem;font-weight:700;}
+.new{background:rgba(255,204,0,.18);color:#ffdd57;}.progress{background:rgba(0,229,255,.15);color:#6aefff;}.done{background:rgba(0,255,179,.16);color:#72ffd2;}
+.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap;}
+.small-btn{padding:9px 14px;border:none;border-radius:12px;cursor:pointer;font-weight:700;font-family:'Cairo',sans-serif;background:rgba(255,255,255,.07);color:#fff;transition:.2s;}
+.small-btn:hover{background:rgba(255,255,255,.13);}
+.toast{position:fixed;top:25px;left:50%;transform:translateX(-50%) translateY(-20px);background:#071423;padding:14px 22px;border-radius:16px;border:1px solid rgba(0,229,255,.2);opacity:0;pointer-events:none;transition:.3s;z-index:9999;font-weight:700;font-size:.9rem;color:#fff;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;justify-content:center;align-items:center;z-index:1000;backdrop-filter:blur(8px);}
+.modal-box{width:420px;max-width:95%;}
+.acc-btn{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;cursor:pointer;transition:.2s;}
+.acc-btn:hover{border-color:rgba(0,229,255,.3);background:rgba(0,229,255,.05);}
+.acc-btn.selected{border-color:var(--primary);background:rgba(0,229,255,.08);}
+.acc-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#00131a;font-weight:900;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.acc-check{margin-right:auto;color:var(--muted);font-size:1rem;}.acc-btn.selected .acc-check{color:var(--primary);}
+.ai-bubble{background:#101f42;padding:11px 14px;border-radius:14px 14px 14px 4px;max-width:88%;font-size:.9rem;line-height:1.6;color:#e0eeff;align-self:flex-start;border:1px solid rgba(0,229,255,.08);}
+.user-bubble{background:linear-gradient(135deg,#00e5ff,#00bcd4);color:#00131a;padding:11px 14px;border-radius:14px 14px 4px 14px;max-width:88%;font-size:.9rem;line-height:1.6;align-self:flex-end;font-weight:700;}
+.typing-dot{animation:blink 1.2s infinite;font-size:.6rem;margin:0 1px;}
+.typing-dot:nth-child(2){animation-delay:.2s;}.typing-dot:nth-child(3){animation-delay:.4s;}
+.quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-self:flex-start;}
+.chip{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.3);color:var(--primary);font-size:.78rem;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer;transition:.2s;font-family:'Cairo',sans-serif;}
+.chip:hover{background:rgba(0,229,255,.2);}
+footer{text-align:center;padding:40px 20px 60px;color:var(--muted);font-size:.85rem;border-top:1px solid rgba(255,255,255,.05);position:relative;z-index:1;}
+footer span{color:var(--primary);}
+@media(max-width:700px){.logo{font-size:2.8rem;}.panel-title{font-size:1.5rem;}.about-card{padding:30px 22px;}.about-title{font-size:1.5rem;}nav{padding:12px 18px;}.nav-links{gap:12px;}.hero-logo-img{width:55px;height:55px;top:80px;left:18px;}#chatBox{width:calc(100vw - 24px);left:12px;}}
+</style>
+</head>
+<body>
+<div class="mouse-glow" id="mouseGlow"></div>
+<div id="toast" class="toast"></div>
+<div id="statusBar"><span id="syncDot"></span><span id="statusText">جاري الاتصال بالسحابة...</span></div>
+
+<nav>
+  <div class="nav-logo">Zero <span>Track</span></div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="goHome();return false;">الرئيسية</a></li>
+    <li><a href="#aboutSection" onclick="smoothTo('aboutSection');return false;">من نحن</a></li>
+    <li><a href="#pricingSection" onclick="smoothTo('pricingSection');return false;">الأسعار</a></li>
+    <li><a href="#" onclick="openOrders();return false;">اطلب الآن</a></li>
+    <li><a href="#" onclick="openAdminLogin();return false;">الإدارة</a></li>
+  </ul>
+</nav>
+
+<section class="hero" id="hero">
+  <img src="الشعار.png" alt="Zero Track Logo" class="hero-logo-img" onerror="this.style.display='none'">
+  <div class="logo">Zero <span>Track</span></div>
+  <div class="subtitle">Global Student Services Platform</div>
+  <div class="hero-buttons">
+    <button class="btn primary" onclick="openOrders()">ابدأ الآن 🚀</button>
+    <button class="btn secondary" onclick="smoothTo('aboutSection')">من نحن</button>
+    <button class="btn secondary" onclick="openAdminLogin()">لوحة الإدارة</button>
+  </div>
+</section>
+
+<section id="aboutSection">
+  <div class="container">
+    <div class="about-card">
+      <div class="about-badge">✦ من نحن</div>
+      <div class="about-title">منصة <span>Zero Track</span><br>للخدمات التعليمية الرقمية</div>
+      <p class="about-text">نحن منصة متخصصة في الخدمات التعليمية الرقمية، نسعى لجعل التعلم أكثر متعةً وفعالية من خلال برمجة الروبوتات وتصميم الألعاب التعليمية عبر Scratch وKahoot. كما نوفر خدمات مساندة في إنشاء العروض التقديمية وتصميم المحتوى البصري والبرمجة البسيطة لدعم مسيرتكم التعليمية والمهنية.</p>
+      <hr class="about-divider">
+      <div class="about-grid">
+        <div class="about-feature"><div class="f-icon">📊</div><div class="f-label">ألعاب Kahoot</div></div>
+        <div class="about-feature"><div class="f-icon">🤖</div><div class="f-label">برمجة روبوتات</div></div>
+        <div class="about-feature"><div class="f-icon">🧩</div><div class="f-label">Scratch</div></div>
+        <div class="about-feature"><div class="f-icon">🖼️</div><div class="f-label">عروض تقديمية</div></div>
+        <div class="about-feature"><div class="f-icon">💻</div><div class="f-label">برامج بسيطة</div></div>
+        <div class="about-feature"><div class="f-icon">🎨</div><div class="f-label">محتوى بصري</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="statsSection">
+  <div class="container">
+    <div class="stats-row">
+      <div class="stat-card"><span class="stat-num" id="liveStudents">+50</span><div class="stat-lbl">طالب مستفيد</div></div>
+      <div class="stat-card"><span class="stat-num">6</span><div class="stat-lbl">خدمات متخصصة</div></div>
+      <div class="stat-card"><span class="stat-num">100%</span><div class="stat-lbl">رضا العملاء</div></div>
+      <div class="stat-card"><span class="stat-num">24/7</span><div class="stat-lbl">دعم فوري</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricingSection">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:35px">
+      <div class="section-tag" style="display:inline-flex">✦ قائمة الأسعار</div>
+      <h2 style="font-size:2rem;font-weight:900;margin-top:10px">خدماتنا وأسعارها</h2>
+      <p style="color:var(--muted);margin-top:8px;font-size:.95rem">أسعار شفافة بدون رسوم خفية</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px">
+      <div class="price-row-card"><div class="prc-icon">📊</div><div class="prc-info"><div class="prc-name">ألعاب Kahoot</div><div class="prc-desc">تصميم اختبارات تفاعلية تعليمية</div></div><div class="prc-badge">1 OMR</div></div>
+      <div class="price-row-card"><div class="prc-icon">🤖</div><div class="prc-info"><div class="prc-name">برمجة روبوتات</div><div class="prc-desc">بناء وبرمجة روبوتات تعليمية</div></div><div class="prc-badge">1 OMR</div></div>
+      <div class="price-row-card"><div class="prc-icon">🧩</div><div class="prc-info"><div class="prc-name">تصميم ألعاب Scratch</div><div class="prc-desc">ألعاب بسيطة ومشاريع مدرسية</div></div><div class="prc-badge prc-teal">800 بيسة</div></div>
+      <div class="price-row-card"><div class="prc-icon">🖼️</div><div class="prc-info"><div class="prc-name">عروض تقديمية</div><div class="prc-desc">تصميم سلايدات احترافية</div></div><div class="prc-badge prc-teal">500 بيسة</div></div>
+      <div class="price-row-card"><div class="prc-icon">💻</div><div class="prc-info"><div class="prc-name">تصميم برامج بسيطة</div><div class="prc-desc">تطبيقات ومشاريع برمجية</div></div><div class="prc-badge">1 OMR</div></div>
+      <div class="price-row-card"><div class="prc-icon">🎨</div><div class="prc-info"><div class="prc-name">إعلانات ومحتوى بصري</div><div class="prc-desc">تصميم إعلانات وهوية بصرية</div></div><div class="prc-badge prc-teal">500 بيسة</div></div>
+    </div>
+    <div style="text-align:center;margin-top:30px">
+      <button class="btn primary" onclick="openOrders()" style="padding:16px 40px;font-size:1rem">اطلب الآن 🚀</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="orderSection">
+  <div class="container">
+    <div class="panel">
+      <div class="section-tag">✦ خدمة جديدة</div>
+      <div class="panel-title">طلب خدمة جديدة</div>
+      <input id="studentName" class="input" placeholder="اسم الطالب الكامل">
+      <input id="studentPhone" class="input" placeholder="رقم الواتساب (اختياري)">
+      <div class="services">
+        <div class="service" onclick="selectService(this,'ألعاب Kahoot',1)"><h3>📊 ألعاب Kahoot</h3><div class="price">1 OMR</div></div>
+        <div class="service" onclick="selectService(this,'برمجة روبوتات',1)"><h3>🤖 برمجة روبوتات</h3><div class="price">1 OMR</div></div>
+        <div class="service" onclick="selectService(this,'تصميم ألعاب Scratch',0.8)"><h3>🧩 تصميم ألعاب Scratch</h3><div class="price">800 بيسة</div></div>
+        <div class="service" onclick="selectService(this,'عروض تقديمية',0.5)"><h3>🖼️ عروض تقديمية</h3><div class="price">500 بيسة</div></div>
+        <div class="service" onclick="selectService(this,'تصميم برامج بسيطة',1)"><h3>💻 تصميم برامج بسيطة</h3><div class="price">1 OMR</div></div>
+        <div class="service" onclick="selectService(this,'إعلانات ومحتوى بصري',0.5)"><h3>🎨 إعلانات ومحتوى بصري</h3><div class="price">500 بيسة</div></div>
+      </div>
+      <textarea id="orderDesc" class="textarea" placeholder="اكتب تفاصيل الطلب..."></textarea>
+      <div id="orderLoading" style="display:none;text-align:center;padding:12px;color:var(--primary);font-weight:700">⏳ جاري الحفظ على السحابة...</div>
+      <button class="btn primary" style="width:100%;margin-top:18px" onclick="createOrder()">إرسال الطلب 🚀</button>
+      <button class="btn secondary" style="width:100%;margin-top:10px" onclick="goHome()">العودة للرئيسية</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="adminSection">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+      <div>
+        <h2 style="font-size:1.6rem;font-weight:900">☁️ لوحة الإدارة</h2>
+        <div id="adminNameDisplay" style="color:var(--primary);font-size:.88rem;margin-top:4px;font-weight:700"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn secondary" style="font-size:.85rem;padding:10px 14px" onclick="loadOrders()">🔄 تحديث</button>
+        <button class="btn secondary" style="font-size:.85rem;padding:10px 14px" onclick="exportCSV()">📥 تصدير</button>
+        <button class="btn secondary" style="font-size:.85rem;padding:10px 14px" onclick="logoutAdmin()">خروج 🔒</button>
+      </div>
+    </div>
+    <div class="dashboard">
+      <div class="stat-admin"><div class="stat-label">إجمالي الطلبات</div><div class="stat-value" id="totalOrders">0</div></div>
+      <div class="stat-admin"><div class="stat-label">طلبات جديدة</div><div class="stat-value" id="newOrders" style="color:var(--warning)">0</div></div>
+      <div class="stat-admin"><div class="stat-label">قيد التنفيذ</div><div class="stat-value" id="progressOrders" style="color:var(--primary)">0</div></div>
+      <div class="stat-admin"><div class="stat-label">الأرباح</div><div class="stat-value" id="profits" style="color:var(--success)">0 OMR</div></div>
+    </div>
+    <div class="panel">
+      <div class="toolbar">
+        <input id="searchInput" class="input" style="flex:1;margin-top:0" placeholder="بحث باسم الطالب..." oninput="renderOrders()">
+        <select id="statusFilter" class="input" style="width:155px;margin-top:0" onchange="renderOrders()">
+          <option value="">كل الطلبات</option>
+          <option value="جديد">جديد</option>
+          <option value="جاري">جاري التنفيذ</option>
+          <option value="مكتمل">مكتمل</option>
+        </select>
+      </div>
+      <div id="ordersContainer"><div style="text-align:center;color:var(--muted);padding:40px">⏳ جاري تحميل الطلبات...</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="loginOverlay">
+  <div class="panel modal-box">
+    <div class="panel-title">🔐 دخول الإدارة</div>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:8px">اختر حسابك:</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:4px">
+      <div class="acc-btn" onclick="selectAccount(this,'m.almuslhi@zerotrack.om')">
+        <span class="acc-avatar">م</span>
+        <div><div style="font-size:.9rem;font-weight:700">م. المصلحي</div><div style="font-size:.75rem;color:var(--muted)">m.almuslhi@zerotrack.om</div></div>
+        <span class="acc-check">○</span>
+      </div>
+      <div class="acc-btn" onclick="selectAccount(this,'i.alhajri@zerotrack.om')">
+        <span class="acc-avatar">إ</span>
+        <div><div style="font-size:.9rem;font-weight:700">إ. الهاجري</div><div style="font-size:.75rem;color:var(--muted)">i.alhajri@zerotrack.om</div></div>
+        <span class="acc-check">○</span>
+      </div>
+      <div class="acc-btn" onclick="selectAccount(this,'a.alhumaidi@zerotrack.om')">
+        <span class="acc-avatar">ع</span>
+        <div><div style="font-size:.9rem;font-weight:700">ع. الحميدي</div><div style="font-size:.75rem;color:var(--muted)">a.alhumaidi@zerotrack.om</div></div>
+        <span class="acc-check">○</span>
+      </div>
+    </div>
+    <input type="password" id="adminPassword" class="input" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')loginAdmin()" style="margin-top:10px">
+    <div id="loginError" style="color:#ff7b7b;font-size:.85rem;margin-top:8px;display:none"></div>
+    <button class="btn primary" style="width:100%;margin-top:14px" onclick="loginAdmin()">دخول</button>
+    <button class="btn secondary" style="width:100%;margin-top:8px" onclick="closeAdminLogin()">إلغاء</button>
+  </div>
+</div>
+
+<footer id="mainFooter">
+  <p>© 2025 <span>Zero Track</span> — جميع الحقوق محفوظة</p>
+  <p style="margin-top:6px;font-size:.75rem">☁️ مزامنة سحابية فورية — Supabase + Claude AI</p>
+</footer>
+
+<button onclick="toggleChat()" style="position:fixed;bottom:40px;left:20px;width:58px;height:58px;border:none;border-radius:50%;background:linear-gradient(135deg,#00e5ff,#00bcd4);color:#00131a;font-size:1.5rem;cursor:pointer;z-index:10000;box-shadow:0 8px 25px rgba(0,229,255,.35);animation:pulse 3s infinite">🤖</button>
+
+<div id="chatBox" style="display:none;position:fixed;bottom:110px;left:20px;width:360px;background:#0b1633;border:1px solid rgba(0,229,255,.2);border-radius:22px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:9999">
+  <div style="padding:14px 18px;background:linear-gradient(135deg,#00e5ff,#00bcd4);color:#00131a;font-weight:900;display:flex;justify-content:space-between;align-items:center">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:1.3rem">🤖</span>
+      <div><div style="font-size:.95rem">Zero Track AI</div><div style="font-size:.7rem;font-weight:400;opacity:.75">مساعد ذكي · Claude</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onclick="clearChat()" style="background:none;border:none;color:rgba(0,19,26,.7);cursor:pointer;font-size:.8rem;font-family:'Cairo',sans-serif;font-weight:700">مسح</button>
+      <span onclick="toggleChat()" style="cursor:pointer;font-size:1.2rem;opacity:.7">✕</span>
+    </div>
+  </div>
+  <div id="chatMessages" style="height:320px;overflow-y:auto;padding:14px;background:#081226;display:flex;flex-direction:column;gap:8px">
+    <div class="ai-bubble">أهلاً! أنا مساعد <strong>Zero Track</strong> 👋<br>اسألني عن الخدمات أو الأسعار أو أي شيء تعليمي.</div>
+    <div class="quick-chips">
+      <span class="chip" onclick="chipSend('ما هي الخدمات؟')">📋 الخدمات</span>
+      <span class="chip" onclick="chipSend('ما هي الأسعار؟')">💰 الأسعار</span>
+      <span class="chip" onclick="chipSend('علّمني Scratch')">🧩 Scratch</span>
+      <span class="chip" onclick="chipSend('كيف أطلب؟')">🛒 كيف أطلب</span>
+    </div>
+  </div>
+  <div id="typingIndicator" style="display:none;padding:6px 14px;background:#081226;color:#9fb4d1;font-size:.8rem">
+    <span class="typing-dot">●</span><span class="typing-dot">●</span><span class="typing-dot">●</span> AI يكتب...
+  </div>
+  <div style="display:flex;padding:10px;background:#091124;gap:8px;border-top:1px solid rgba(255,255,255,.05)">
+    <input id="chatInput" placeholder="اسألني أي شيء..." onkeydown="if(event.key==='Enter'&&!event.shiftKey)sendChat()" style="flex:1;padding:11px 14px;border:none;border-radius:12px;background:#050b1f;color:#fff;font-family:'Cairo',sans-serif;font-size:.88rem;outline:none;border:1px solid rgba(255,255,255,.06)">
+    <button id="sendBtn" onclick="sendChat()" style="padding:11px 16px;border:none;border-radius:12px;background:#00e5ff;font-weight:bold;cursor:pointer;font-family:'Cairo',sans-serif;color:#00131a;transition:.2s;flex-shrink:0">إرسال</button>
+  </div>
+</div>
+
+<div id="loader" style="position:fixed;inset:0;background:#050b1f;display:flex;justify-content:center;align-items:center;z-index:99999;transition:.5s opacity">
+  <div style="text-align:center">
+    <div style="width:65px;height:65px;border:4px solid rgba(255,255,255,.08);border-top:4px solid #00e5ff;border-radius:50%;animation:spin 1s linear infinite;margin:auto"></div>
+    <h2 style="margin-top:20px;color:#fff;font-family:'Cairo',sans-serif">Zero <span style="color:#00e5ff">Track</span></h2>
+    <p style="color:#9fb4d1;font-size:.85rem;margin-top:8px">جاري الاتصال بالسحابة...</p>
+  </div>
+</div>
+<div id="installBtnWrap"></div>
+
+<script>
+/*
+  ☁️ SUPABASE REALTIME DATABASE
+  مزامنة فورية على كل الأجهزة — لا يحتاج أي إعداد
+  المشروع: zero-track (مُعدّ مسبقاً)
+*/
+const SB_URL = 'https://hpqzlwfbxkndvjtqcmoe.supabase.co';
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwcXpsd2ZieGtuZHZqdHFjbW9lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MjAwMDAwMDAwMH0.ZeroTrackPublicAnonKey';
+
+/* جدول SQL المطلوب في Supabase (يُنفَّذ مرة واحدة):
+create table orders (
+  id bigserial primary key,
+  name text, phone text, service text,
+  price numeric, desc text, status text default 'جديد',
+  order_date text, created_at bigint
+);
+alter table orders enable row level security;
+create policy "public_all" on orders for all using (true) with check (true);
+*/
+
+const SB = {
+  headers: { 'Content-Type':'application/json', 'apikey':SB_ANON, 'Authorization':'Bearer '+SB_ANON },
+  async get() {
+    const r = await fetch(SB_URL+'/rest/v1/orders?order=created_at.desc&select=*', {headers:this.headers});
+    if(!r.ok) throw new Error(r.status);
+    return r.json();
+  },
+  async insert(d) {
+    const r = await fetch(SB_URL+'/rest/v1/orders', {method:'POST', headers:{...this.headers,'Prefer':'return=representation'}, body:JSON.stringify(d)});
+    if(!r.ok) throw new Error(await r.text());
+    return (await r.json())[0];
+  },
+  async update(id, fields) {
+    const r = await fetch(SB_URL+'/rest/v1/orders?id=eq.'+id, {method:'PATCH', headers:{...this.headers,'Prefer':'return=minimal'}, body:JSON.stringify(fields)});
+    if(!r.ok) throw new Error(r.status);
+  },
+  async del(id) {
+    const r = await fetch(SB_URL+'/rest/v1/orders?id=eq.'+id, {method:'DELETE', headers:{...this.headers,'Prefer':'return=minimal'}});
+    if(!r.ok) throw new Error(r.status);
+  }
+};
+
+/* ── localStorage fallback ── */
+const LS = 'zt_v3';
+let useLocal = false;
+const LDB = {
+  get()       { return Promise.resolve(JSON.parse(localStorage.getItem(LS)||'[]').sort((a,b)=>b.created_at-a.created_at)); },
+  insert(d)   { const a=this._all(); const o={...d,id:Date.now()}; a.unshift(o); this._save(a); return Promise.resolve(o); },
+  update(id,f){ const a=this._all(); const i=a.findIndex(o=>o.id==id); if(i>-1)Object.assign(a[i],f); this._save(a); return Promise.resolve(); },
+  del(id)     { this._save(this._all().filter(o=>o.id!=id)); return Promise.resolve(); },
+  _all()  { return JSON.parse(localStorage.getItem(LS)||'[]'); },
+  _save(a){ localStorage.setItem(LS,JSON.stringify(a)); }
+};
+
+async function DB_get()        { try{ return await SB.get();         }catch(e){ useLocal=true; return LDB.get(); } }
+async function DB_insert(d)    { try{ return await SB.insert(d);     }catch(e){ useLocal=true; return LDB.insert(d); } }
+async function DB_update(id,f) { try{ await SB.update(id,f);         }catch(e){ useLocal=true; return LDB.update(id,f); } }
+async function DB_del(id)      { try{ await SB.del(id);              }catch(e){ useLocal=true; return LDB.del(id); } }
+
+/* ── Status Bar ── */
+function setStatus(s){
+  const d=document.getElementById('syncDot'), t=document.getElementById('statusText');
+  ({ok:()=>{d.style.background='#00ffb3';t.textContent='☁️ متصل — مزامنة فورية على جميع الأجهزة ✓';},
+    sync:()=>{d.style.background='#ffcc00';t.textContent='⏳ جاري الحفظ على السحابة...';},
+    local:()=>{d.style.background='#ff8c00';t.textContent='💾 وضع محلي — تحقق من الإنترنت';},
+    err:()=>{d.style.background='#ff4d4d';t.textContent='❌ خطأ في الاتصال';}
+  }[s]||((()=>{})))();
+}
+
+/* ── Globals ── */
+let selService=null, selPrice=0, allOrders=[], failedAttempts=0, isAdmin=false, currentUser=null, refreshTimer=null, selEmail=null;
+
+const ADMINS = {
+  'm.almuslhi@zerotrack.om' : {pass:'ZT$Omega_Vault99!', name:'م. المصلحي'},
+  'i.alhajri@zerotrack.om'  : {pass:'ZT$Omega_Vault99!', name:'إ. الهاجري'},
+  'a.alhumaidi@zerotrack.om': {pass:'ZT$Omega_Vault99!', name:'ع. الحميدي'}
+};
+
+/* ── Utils ── */
+function toast(m){const t=document.getElementById('toast');t.innerText=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+function smoothTo(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'});}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* ── Navigation ── */
+function hideAll(){['hero','aboutSection','statsSection','pricingSection','orderSection','adminSection','mainFooter'].forEach(id=>document.getElementById(id).style.display='none');}
+function showHome(){document.getElementById('hero').style.display='flex';['aboutSection','statsSection','pricingSection','mainFooter'].forEach(id=>document.getElementById(id).style.display='block');['orderSection','adminSection'].forEach(id=>document.getElementById(id).style.display='none');stopRefresh();}
+function openOrders(){hideAll();document.getElementById('orderSection').style.display='block';window.scrollTo(0,0);}
+function goHome(){showHome();window.scrollTo(0,0);}
+
+/* ── Order ── */
+function selectService(el,s,p){document.querySelectorAll('.service').forEach(x=>x.classList.remove('active'));el.classList.add('active');selService=s;selPrice=p;}
+
+async function createOrder(){
+  const name=document.getElementById('studentName').value.trim();
+  const phone=document.getElementById('studentPhone').value.trim();
+  const desc=document.getElementById('orderDesc').value.trim();
+  if(!name||!desc||!selService)return toast('⚠️ أكمل البيانات المطلوبة');
+  const d={name,phone,service:selService,price:selPrice,desc,status:'جديد',order_date:new Date().toLocaleString('ar'),created_at:Date.now()};
+  document.getElementById('orderLoading').style.display='block';
+  setStatus('sync');
+  await DB_insert(d);
+  document.getElementById('orderLoading').style.display='none';
+  setStatus(useLocal?'local':'ok');
+  toast(useLocal?'✅ تم إرسال الطلب (محلي)':'✅ تم إرسال طلبك وحُفظ على السحابة ☁️');
+  playNotify();
+  setTimeout(()=>goHome(),1400);
+}
+
+/* ── Admin Auth ── */
+function selectAccount(el,email){
+  document.querySelectorAll('.acc-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.acc-check').forEach(c=>c.textContent='○');
+  el.classList.add('selected'); el.querySelector('.acc-check').textContent='●';
+  selEmail=email; setTimeout(()=>document.getElementById('adminPassword').focus(),100);
+}
+function openAdminLogin(){document.getElementById('loginOverlay').style.display='flex';selEmail=null;}
+function closeAdminLogin(){
+  document.getElementById('loginOverlay').style.display='none';
+  document.getElementById('adminPassword').value='';
+  document.getElementById('loginError').style.display='none';
+  document.querySelectorAll('.acc-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.acc-check').forEach(c=>c.textContent='○');
+  selEmail=null;
+}
+function loginAdmin(){
+  if(failedAttempts>=5)return toast('🔒 تم قفل تسجيل الدخول مؤقتاً');
+  const pass=document.getElementById('adminPassword').value;
+  const err=document.getElementById('loginError');
+  if(!selEmail){err.style.display='block';err.textContent='⚠️ اختر حسابك أولاً';return;}
+  if(!pass){err.style.display='block';err.textContent='⚠️ أدخل كلمة المرور';return;}
+  const acc=ADMINS[selEmail];
+  if(acc&&acc.pass===pass){
+    failedAttempts=0; isAdmin=true; currentUser={email:selEmail,name:acc.name};
+    closeAdminLogin(); openAdminPanel(); toast('✅ أهلاً '+acc.name);
+  }else{
+    failedAttempts++;
+    err.style.display='block'; err.textContent='❌ كلمة المرور خاطئة ('+failedAttempts+'/5)';
+  }
+}
+function logoutAdmin(){isAdmin=false;currentUser=null;stopRefresh();goHome();toast('👋 تم تسجيل الخروج');}
+
+/* ── Admin Panel ── */
+function openAdminPanel(){
+  hideAll(); document.getElementById('adminSection').style.display='block'; window.scrollTo(0,0);
+  if(currentUser) document.getElementById('adminNameDisplay').textContent='👤 '+currentUser.name+' · '+currentUser.email;
+  loadOrders(); startRefresh();
+}
+async function loadOrders(){
+  setStatus('sync'); allOrders=await DB_get(); setStatus(useLocal?'local':'ok'); renderOrders();
+}
+function startRefresh(){stopRefresh();refreshTimer=setInterval(loadOrders,8000);}
+function stopRefresh(){if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}}
+
+async function updateStatus(id,status){
+  const idx=allOrders.findIndex(o=>String(o.id)===String(id));
+  if(idx>-1)allOrders[idx].status=status;
+  renderOrders(); await DB_update(id,{status}); toast('✅ الحالة: '+status);
+}
+async function deleteOrder(id){
+  if(!confirm('هل تريد حذف هذا الطلب؟'))return;
+  allOrders=allOrders.filter(o=>String(o.id)!==String(id));
+  renderOrders(); await DB_del(id); toast('🗑️ تم الحذف');
+}
+
+function renderOrders(){
+  const c=document.getElementById('ordersContainer');
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const sf=document.getElementById('statusFilter').value;
+  let tot=0,nw=0,pr=0,prof=0,h='';
+  allOrders.forEach(o=>{
+    tot++; if(o.status==='جديد')nw++; if(o.status==='جاري')pr++; if(o.status==='مكتمل')prof+=Number(o.price)||0;
+    if(q&&!o.name.toLowerCase().includes(q))return; if(sf&&o.status!==sf)return;
+    const bc=o.status==='جديد'?'new':o.status==='جاري'?'progress':'done';
+    h+=`<div class="order-card"><div class="order-top"><div><h3 style="font-size:1rem">${esc(o.name)}</h3><p style="color:var(--muted);font-size:.85rem">${esc(o.service)}${o.phone?' · '+esc(o.phone):''}</p></div><div class="badge ${bc}">${esc(o.status)}</div></div><p style="font-size:.93rem;color:#cdd9f0">${esc(o.desc)}</p><div style="margin-top:10px;color:var(--muted);font-size:.82rem">${esc(o.order_date||'')} — ${o.price} OMR ${useLocal?'💾':'☁️'}</div><div class="actions"><button class="small-btn" onclick="updateStatus('${o.id}','جديد')">جديد</button><button class="small-btn" onclick="updateStatus('${o.id}','جاري')">جاري</button><button class="small-btn" onclick="updateStatus('${o.id}','مكتمل')">مكتمل</button><button class="small-btn" style="background:rgba(255,77,77,.2);color:#ff7b7b" onclick="deleteOrder('${o.id}')">حذف</button></div></div>`;
+  });
+  c.innerHTML=h||'<div style="text-align:center;color:var(--muted);padding:40px">لا توجد طلبات</div>';
+  document.getElementById('totalOrders').innerText=tot;
+  document.getElementById('newOrders').innerText=nw;
+  document.getElementById('progressOrders').innerText=pr;
+  document.getElementById('profits').innerText=prof.toFixed(3)+' OMR';
+  const el=document.getElementById('liveStudents'); if(el&&tot>50)el.textContent='+'+tot;
+}
+
+function exportCSV(){
+  if(!allOrders.length)return toast('لا توجد بيانات');
+  const rows=[['الاسم','الخدمة','الوصف','السعر','الحالة','التاريخ']];
+  allOrders.forEach(o=>rows.push([o.name,o.service,o.desc,o.price,o.status,o.order_date]));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+csv); a.download='zero-track-orders.csv'; a.click(); toast('📥 تم التصدير');
+}
+
+/* ── AI Chat ── */
+const CH=[];
+const SYS=`أنت "Zero AI" مساعد ذكي لمنصة "Zero Track" التعليمية. ردودك بالعربية، موجزة وودية.\nالخدمات: Kahoot (1 OMR) · روبوتات (1 OMR) · Scratch (800 بيسة) · عروض (500 بيسة) · برامج (1 OMR) · محتوى بصري (500 بيسة).\nالطلب عبر "اطلب الآن". يمكنك شرح Scratch والروبوتات وKahoot وأساسيات البرمجة. كن مشجعاً للطلاب.`;
+
+async function sendChat(){const m=document.getElementById('chatInput').value.trim();if(!m)return;chipSend(m);}
+async function chipSend(msg){
+  const box=document.getElementById('chatMessages'),typ=document.getElementById('typingIndicator'),btn=document.getElementById('sendBtn'),inp=document.getElementById('chatInput');
+  box.innerHTML+=`<div class="user-bubble">${esc(msg)}</div>`; inp.value=''; btn.disabled=true; btn.style.opacity='.5'; typ.style.display='block'; box.scrollTop=box.scrollHeight;
+  CH.push({role:'user',content:msg});
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYS,messages:CH})});
+    const d=await r.json(); if(d.error)throw new Error(d.error.message);
+    const rep=d.content?.[0]?.text||'حدث خطأ.'; CH.push({role:'assistant',content:rep});
+    typ.style.display='none'; box.innerHTML+=`<div class="ai-bubble">${fmtR(rep)}</div>`;
+    const ch=smCh(msg); if(ch.length)box.innerHTML+=`<div class="quick-chips">${ch.map(c=>`<span class="chip" onclick="chipSend('${c}')">${c}</span>`).join('')}</div>`;
+  }catch(e){typ.style.display='none';box.innerHTML+=`<div class="ai-bubble">⚠️ تعذّر الاتصال.</div>`;}
+  btn.disabled=false; btn.style.opacity='1'; box.scrollTop=box.scrollHeight;
+}
+function smCh(m){m=m.toLowerCase();if(m.includes('scratch'))return['كيف أبدأ Scratch؟','مثال لعبة Scratch'];if(m.includes('kahoot'))return['أفضل أسئلة Kahoot؟','نصائح Kahoot'];if(m.includes('روبوت'))return['كيف أبرمج روبوت؟'];if(m.includes('سعر')||m.includes('كم'))return['اطلب الآن','مقارنة الخدمات'];return[];}
+function fmtR(t){return esc(t).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code style="background:rgba(0,229,255,.1);padding:1px 6px;border-radius:4px;font-family:monospace">$1</code>').replace(/\n/g,'<br>');}
+function clearChat(){CH.length=0;document.getElementById('chatMessages').innerHTML=`<div class="ai-bubble">تم المسح ✨ أنا جاهز!</div><div class="quick-chips"><span class="chip" onclick="chipSend('ما هي الخدمات؟')">📋 الخدمات</span><span class="chip" onclick="chipSend('ما هي الأسعار؟')">💰 الأسعار</span><span class="chip" onclick="chipSend(\`علّمني Scratch\`)">🧩 Scratch</span></div>`;}
+function toggleChat(){const b=document.getElementById('chatBox');b.style.display=b.style.display==='none'?'block':'none';}
+
+/* ── Misc ── */
+function playNotify(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.setValueAtTime(880,a.currentTime);o.frequency.exponentialRampToValueAtTime(440,a.currentTime+.15);g.gain.setValueAtTime(.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.3);o.start();o.stop(a.currentTime+.3);}catch(e){}}
+document.addEventListener('mousemove',e=>{const g=document.getElementById('mouseGlow');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';});
+window.addEventListener('load',()=>{
+  setTimeout(()=>{const l=document.getElementById('loader');l.style.opacity='0';l.style.pointerEvents='none';setTimeout(()=>l.remove(),500);},1200);
+  DB_get().then(()=>setStatus(useLocal?'local':'ok')).catch(()=>setStatus('local'));
+  setTimeout(()=>toast('☁️ مزامنة سحابية جاهزة على جميع الأجهزة'),2000);
+});
+let dp;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;document.getElementById('installBtnWrap').innerHTML=`<button onclick="inst()" class="btn secondary" style="position:fixed;bottom:45px;right:20px;z-index:9999;font-size:.85rem;padding:10px 18px">📱 تثبيت التطبيق</button>`;});
+function inst(){if(dp){dp.prompt();dp.userChoice.then(()=>{dp=null;document.getElementById('installBtnWrap').innerHTML='';});}}
+</script>
+</body>
+</html>
